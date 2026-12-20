@@ -38,6 +38,18 @@
           "title": "Understanding Cognitive Diagnostic Models",
           "url": "blog/understanding-cdm.html"
         }
+      },
+      {
+        "episode": 4,
+        "youtube": "XTQbEWgA7vI",
+        "title": "The G-DINA Model: Between All and Any",
+        "date": "2026-12",
+        "duration": "7:16",
+        "summary": "What about items that sit between DINA and DINO—where mastering one skill helps, yet mastering all required skills still performs best? This episode introduces the generalized DINA (G-DINA) model: reduced attribute vectors, baseline, main effects, and interactions, how DINA, DINO, and A-CDM emerge as special cases, a worked example on Item 5, and item-level model selection via the Wald test.",
+        "related": {
+          "title": "Understanding Cognitive Diagnostic Models",
+          "url": "blog/understanding-cdm.html"
+        }
       }
     ]
   }

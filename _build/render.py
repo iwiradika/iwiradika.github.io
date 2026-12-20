@@ -106,28 +106,69 @@ PLAY = ('<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7A8.5 8.5 
         '<path d="M45 24 27 14v20z" fill="#fff"/></svg>')
 
 
-def episode(e):
+def related_html(e):
+    if not e.get("related"):
+        return ""
+    r = e["related"]
+    return f'\n          <p class="episode__related">Companion article: <a href="{a(r["url"])}">{t(r["title"])}</a></p>'
+
+
+def episode_card(e, active=False):
     watch = f'https://www.youtube.com/watch?v={e["youtube"]}'
-    thumb = (f'<a class="episode__thumb" href="{a(watch)}" target="_blank" rel="noopener" data-yt="{a(e["youtube"])}" aria-label="{a("Play video: " + e["title"])}">'
-             f'<img src="https://i.ytimg.com/vi/{a(e["youtube"])}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">'
-             f'<span class="episode__play">{PLAY}</span><span class="episode__time">{t(e["duration"])}</span></a>')
-    related = ""
-    if e.get("related"):
-        r = e["related"]
-        related = f'\n          <p class="episode__related">Companion article: <a href="{a(r["url"])}">{t(r["title"])}</a></p>'
-    return (f'      <li class="episode">\n        {thumb}\n        <div class="episode__body">\n'
+    cur = ' aria-current="true"' if active else ""
+    thumb = (f'<a class="ep-card__thumb" href="{a(watch)}" target="_blank" rel="noopener" data-yt="{a(e["youtube"])}" aria-label="{a("Play video: " + e["title"])}">'
+             f'<img src="https://i.ytimg.com/vi/{a(e["youtube"])}/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy">'
+             f'<span class="ep-card__play">{PLAY}</span><span class="episode__time">{t(e["duration"])}</span></a>')
+    return (f'      <li class="ep-card" data-yt="{a(e["youtube"])}" data-duration="{a(e["duration"])}" data-active="{"true" if active else "false"}"{cur}>\n'
+            f'        {thumb}\n'
+            f'        <div class="ep-card__body">\n'
             f'          <div class="entry__meta"><span class="badge">Episode {e["episode"]}</span><span>{month(e["date"])}</span></div>\n'
-            f'          {link(watch, e["title"], "entry__title")}\n'
-            f'          <p class="episode__summary">{t(e["summary"])}</p>{related}\n'
-            f'        </div>\n      </li>')
+            f'          <a class="entry__title" href="{a(watch)}" target="_blank" rel="noopener" data-yt="{a(e["youtube"])}">{t(e["title"])}</a>\n'
+            f'          <div class="ep-card__more" hidden>\n'
+            f'            <p class="episode__summary">{t(e["summary"])}</p>{related_html(e)}\n'
+            f'          </div>\n'
+            f'        </div>\n'
+            f'      </li>')
+
+
+def theater_html(e):
+    watch = f'https://www.youtube.com/watch?v={e["youtube"]}'
+    poster = (f'<a class="theater__poster" href="{a(watch)}" target="_blank" rel="noopener" data-yt="{a(e["youtube"])}" aria-label="{a("Play video: " + e["title"])}">'
+              f'<img src="https://i.ytimg.com/vi/{a(e["youtube"])}/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy">'
+              f'<span class="episode__play">{PLAY}</span><span class="episode__time">{t(e["duration"])}</span></a>')
+    return (f'    <div class="theater">\n'
+            f'      <div class="theater__stage">\n        {poster}\n      </div>\n'
+            f'      <div class="theater__body">\n'
+            f'        <div class="theater__top">\n'
+            f'          <div class="entry__meta"><span class="badge badge--lead">Episode {e["episode"]}</span><span>{month(e["date"])}</span></div>\n'
+            f'          <a class="theater__watch" href="{a(watch)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>\n'
+            f'        </div>\n'
+            f'        <h4 class="theater__title"><a href="{a(watch)}" target="_blank" rel="noopener">{t(e["title"])}</a></h4>\n'
+            f'        <p class="episode__summary">{t(e["summary"])}</p>{related_html(e)}\n'
+            f'      </div>\n'
+            f'    </div>')
 
 
 def lectures():
     out = []
     for s in load("lectures"):
-        eps = "\n".join(episode(e) for e in sorted(s["episodes"], key=lambda e: e["episode"]))
-        out.append(f'  <div class="series">\n    <h3 class="series__title">{t(s["series"])}</h3>\n'
-                   f'    <p class="series__summary">{t(s["summary"])}</p>\n    <ol class="episodes">\n{eps}\n    </ol>\n  </div>')
+        sorted_eps = sorted(s["episodes"], key=lambda e: e["episode"])
+        latest = sorted_eps[-1]
+        count = len(sorted_eps)
+        count_label = f"{count} episode" if count == 1 else f"{count} episodes"
+        eps = "\n".join(episode_card(e, active=(e is latest)) for e in sorted_eps)
+        out.append(
+            f'  <div class="series">\n'
+            f'    <div class="series__head">\n'
+            f'      <h3 class="series__title">{t(s["series"])}</h3>\n'
+            f'      <div class="series__meta"><span class="badge">{t(count_label)}</span>'
+            f'<a class="series__yt" href="https://www.youtube.com/@drinyomanindhiwiradika" target="_blank" rel="noopener">YouTube channel ↗</a></div>\n'
+            f'    </div>\n'
+            f'    <p class="series__summary">{t(s["summary"])}</p>\n'
+            f'{theater_html(latest)}\n'
+            f'    <ol class="episode-grid">\n{eps}\n    </ol>\n'
+            f'  </div>'
+        )
     return "\n" + "\n".join(out) + "\n  "
 
 
